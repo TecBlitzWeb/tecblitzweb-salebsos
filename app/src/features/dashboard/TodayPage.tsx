@@ -20,6 +20,10 @@ import { PaceBar } from './PaceBar'
 import { Coverage } from './Coverage'
 import { useActionQueue, type ActionItem } from './useActionQueue'
 import { useTodayStats } from './useTodayStats'
+import { AiPlanPanel } from './AiPlanPanel'
+import { DraftMessageSheet } from './DraftMessageSheet'
+import type { Proposal } from './aiPlan'
+import { displayRepName } from '../../lib/repKey'
 
 // Marking done now preserves the due date, so this is recoverable going
 // forward. It is still not shown: the 305 rows cleared by the old behaviour
@@ -57,13 +61,15 @@ function readStatsError(error: unknown): { message: string; status: number } {
 }
 
 export function TodayPage() {
-  const { repKey, role } = useAuth()
+  const { repKey, role, profile } = useAuth()
   const navigate = useNavigate()
   const { showToast } = useToast()
   const updateFollowup = useUpdateFollowup()
 
   const [selected, setSelected] = useState<ProspectView | null>(null)
   const [logTarget, setLogTarget] = useState<{ prospect: string; phone: string } | null>(null)
+  const [draftTarget, setDraftTarget] = useState<{ item: ActionItem; text?: string } | null>(null)
+  const senderName = profile?.name || displayRepName(repKey)
 
   const queue = useActionQueue(repKey)
   const stats = useTodayStats(repKey)
@@ -76,6 +82,31 @@ export function TodayPage() {
 
   function logCallFor(item: ActionItem) {
     setLogTarget({ prospect: item.name, phone: item.phones[0] ?? '' })
+  }
+
+  /**
+   * Runs an AI proposal the person approved. Messages and calls open the same
+   * sheets a person would use by hand, so nothing is sent or logged without them;
+   * a snooze is the same write as Follow-ups' snooze.
+   */
+  async function approveProposal(p: Proposal): Promise<boolean> {
+    if (p.kind === 'whatsapp') {
+      setDraftTarget({ item: p.item, text: p.message })
+      return true
+    }
+    if (p.kind === 'call') {
+      logCallFor(p.item)
+      return true
+    }
+    if (!p.item.followup) return false
+    try {
+      await updateFollowup.mutateAsync({ id: p.item.followup.call.id, kind: 'snooze', followup: p.date })
+      showToast({ message: 'Follow-up moved', tone: 'success' })
+      return true
+    } catch (error) {
+      showToast({ message: describeWriteError(error, 'move this follow-up'), tone: 'error' })
+      return false
+    }
   }
 
   async function handleDone(item: ActionItem) {
@@ -118,6 +149,7 @@ export function TodayPage() {
                   item={item}
                   onOpen={() => openItem(item)}
                   onLogCall={() => logCallFor(item)}
+                  onDraft={() => setDraftTarget({ item })}
                 />
                 {item.followup && (
                   <button
@@ -136,6 +168,10 @@ export function TodayPage() {
           </ul>
         )}
       </section>
+
+      {!queue.error && !queue.isLoading && queue.items.length > 0 && (
+        <AiPlanPanel items={queue.items} senderName={senderName} onApprove={approveProposal} />
+      )}
 
       <section className="flex flex-col gap-2">
         {/*
@@ -200,6 +236,13 @@ export function TodayPage() {
           setSelected(null)
           setLogTarget({ prospect: v.row.name ?? '', phone: v.phones[0] ?? '' })
         }}
+      />
+
+      <DraftMessageSheet
+        item={draftTarget?.item ?? null}
+        initialText={draftTarget?.text}
+        senderName={senderName}
+        onClose={() => setDraftTarget(null)}
       />
 
       <LogCallSheet

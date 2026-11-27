@@ -1,4 +1,4 @@
-import { MessageCircle, Phone, PlusCircle } from 'lucide-react'
+import { MessageCircle, Phone, PlusCircle, Sparkles } from 'lucide-react'
 import clsx from 'clsx'
 import { TemperatureBar } from '../../components/shared/TemperatureBar'
 import { toPhoneLink } from '../../lib/phone'
@@ -12,6 +12,8 @@ interface ActionRowProps {
   item: ActionItem
   onOpen: () => void
   onLogCall: () => void
+  /** Opens the AI-assisted message sheet. Omitted when AI isn't offered on this row. */
+  onDraft?: () => void
 }
 
 /**
@@ -71,7 +73,8 @@ function NumberActions({ name, phone }: { name: string; phone: string | null }) 
 }
 
 /** One row of the action queue — the hero of Today (DESIGN_RULES §7). */
-export function ActionRow({ item, onOpen, onLogCall }: ActionRowProps) {
+export function ActionRow({ item, onOpen, onLogCall, onDraft }: ActionRowProps) {
+  const canMessage = item.phones.some((p) => toPhoneLink(p) !== null)
   const days = item.prospect?.daysSinceLastCall ?? null
   // A row with two numbers offers both — never silently pick one (SPEC §0.7 phone handling).
   const phones = item.phones.length > 0 ? item.phones : [null]
@@ -110,6 +113,17 @@ export function ActionRow({ item, onOpen, onLogCall }: ActionRowProps) {
           {phones.map((phone, i) => (
             <div key={phone ?? i} className="flex shrink-0 items-center gap-2">
               <NumberActions name={item.name} phone={phone} />
+              {i === 0 && onDraft && canMessage && (
+                <button
+                  type="button"
+                  title="Write message with AI"
+                  aria-label={`Write a WhatsApp message to ${item.name} with AI`}
+                  onClick={onDraft}
+                  className={clsx(ICON_BUTTON, 'text-text-muted hover:text-text')}
+                >
+                  <Sparkles size={16} strokeWidth={1.75} />
+                </button>
+              )}
               {i === 0 && (
                 <button
                   type="button"
