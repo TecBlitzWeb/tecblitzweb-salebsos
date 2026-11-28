@@ -4,7 +4,7 @@ import { ErrorState } from '../../components/shared/ErrorState'
 import { StatCard } from '../../components/shared/StatCard'
 import { Skeleton } from '../../components/ui/Skeleton'
 import { describeReadError } from '../../api/writeError'
-import { formatCurrency } from '../../lib/format'
+import { formatCurrency, formatDetailDate } from '../../lib/format'
 import { displayRepName } from '../../lib/repKey'
 import type { SituationStat } from '../../lib/intel'
 import { useProspectViews } from '../prospects/useProspectList'
@@ -80,6 +80,13 @@ export function SignalsPage() {
           hint="Chance of interest × package value, added up. A forecast of interest, not closed revenue."
         />
       </div>
+
+      {intel.lastCallAt !== null && Date.now() - intel.lastCallAt > 3 * 86_400_000 && (
+        <p role="alert" className="rounded-md border border-danger/30 px-3.5 py-2.5 text-sm text-danger">
+          No calls logged for {Math.floor((Date.now() - intel.lastCallAt) / 86_400_000)} days (last on{' '}
+          {formatDetailDate(new Date(intel.lastCallAt))}). Scores only stay accurate while calls are logged.
+        </p>
+      )}
 
       {!cal.enoughData && (
         <p className="rounded-md border border-warning/30 px-3.5 py-2.5 text-sm text-warning">

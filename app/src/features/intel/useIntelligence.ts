@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { groupCallsByName, hasOpenFollowup, useCalls } from '../../api/calls'
-import { calibrate, scoreProspect, type Calibration, type ProspectScore, type ScoreInput } from '../../lib/intel'
+import { calibrate, scoreProspect, valueCap, type Calibration, type ProspectScore, type ScoreInput } from '../../lib/intel'
 import { colomboToday } from '../followups/useFollowups'
 import { useProspectViews, type ProspectView } from '../prospects/useProspectList'
 
@@ -30,6 +30,8 @@ export interface Intelligence {
   calibration: Calibration
   /** Prospect id → score. Every visible prospect has one. */
   scores: Map<string, ProspectScore>
+  /** Newest call the person can see (ms), or null. Drives the "no calls logged" alert. */
+  lastCallAt: number | null
   isLoading: boolean
   error: unknown
 }
@@ -52,11 +54,20 @@ export function useIntelligence(): Intelligence {
 
   const scores = useMemo(() => {
     const today = colomboToday()
-    const maxValue = views.reduce((m, v) => Math.max(m, v.packageValue ?? 0), 0)
+    const maxValue = valueCap(views.map((v) => v.packageValue))
     const map = new Map<string, ProspectScore>()
     for (const v of views) map.set(v.row.id, scoreProspect(scoreInput(v, today), calibration, maxValue))
     return map
   }, [views, calibration])
 
-  return { calibration, scores, isLoading: isLoading || calls.isLoading, error: error ?? calls.error ?? null }
+  const lastCallAt = useMemo(() => {
+    let max = 0
+    for (const c of calls.data ?? []) {
+      const t = Date.parse(c.createdat ?? '')
+      if (!Number.isNaN(t) && t > max) max = t
+    }
+    return max || null
+  }, [calls.data])
+
+  return { calibration, scores, lastCallAt, isLoading: isLoading || calls.isLoading, error: error ?? calls.error ?? null }
 }

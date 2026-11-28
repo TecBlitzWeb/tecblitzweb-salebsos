@@ -192,6 +192,25 @@ const W_VALUE = 25
 const W_URGENCY = 20
 /** Used when a prospect has no package yet — middle of the range, said out loud. */
 const UNKNOWN_VALUE_SHARE = 0.4
+/**
+ * A situation is "dead" when it converts at under a quarter of the overall rate on
+ * enough examples. Real data, 29 Nov 2026: "Not interested" → 0 of 324 ever came
+ * back. Such prospects get no urgency points: chasing them is wasted calls.
+ */
+const DEAD_FRACTION = 0.25
+const DEAD_MIN_EXAMPLES = 20
+
+/**
+ * The package value that earns full value points: the 90th percentile of known
+ * package values, not the maximum. Real data has two eCommerce rows at Rs 240,000
+ * against 357 Landing Pages at Rs 65,000; scaling by the max would squash every
+ * normal deal into a few points.
+ */
+export function valueCap(values: Array<number | null>): number {
+  const known = values.filter((v): v is number => typeof v === 'number' && v > 0).sort((a, b) => a - b)
+  if (known.length === 0) return 0
+  return known[Math.min(known.length - 1, Math.floor(known.length * 0.9))]
+}
 
 function urgency(input: ScoreInput): ScoreReason {
   if (input.followup === 'overdue') return { label: 'Follow-up is overdue', points: W_URGENCY }
@@ -212,6 +231,7 @@ export function scoreProspect(input: ScoreInput, cal: Calibration, maxPackageVal
 
   let chance: number | null = null
   let basedOn = 0
+  let dead = false
   let chancePts: number
   if (alreadyInterested) {
     chancePts = W_CHANCE
@@ -220,6 +240,7 @@ export function scoreProspect(input: ScoreInput, cal: Calibration, maxPackageVal
     const c = chanceFor(cal, { outcome, attempts: attemptBucket(input.callCount) })
     chance = c.rate
     basedOn = c.examples
+    dead = c.examples >= DEAD_MIN_EXAMPLES && c.rate < cal.baseRate * DEAD_FRACTION
     chancePts = cal.bestRate > 0 ? Math.round(W_CHANCE * Math.min(1, c.rate / cal.bestRate)) : 0
     const pct = Math.round(c.rate * 100)
     reasons.push({
@@ -239,7 +260,9 @@ export function scoreProspect(input: ScoreInput, cal: Calibration, maxPackageVal
     points: valuePts,
   })
 
-  const u = urgency(input)
+  const u = dead
+    ? { label: 'Situation rarely converts: no urgency points', points: 0 }
+    : urgency(input)
   reasons.push(u)
 
   const score = Math.max(0, Math.min(100, chancePts + valuePts + u.points))
