@@ -24,6 +24,7 @@ import { AiPlanPanel } from './AiPlanPanel'
 import { DraftMessageSheet } from './DraftMessageSheet'
 import type { Proposal } from './aiPlan'
 import { displayRepName } from '../../lib/repKey'
+import { useIntelligence } from '../intel/useIntelligence'
 
 // Marking done now preserves the due date, so this is recoverable going
 // forward. It is still not shown: the 305 rows cleared by the old behaviour
@@ -70,6 +71,8 @@ export function TodayPage() {
   const [logTarget, setLogTarget] = useState<{ prospect: string; phone: string } | null>(null)
   const [draftTarget, setDraftTarget] = useState<{ item: ActionItem; text?: string } | null>(null)
   const senderName = profile?.name || displayRepName(repKey)
+  const intel = useIntelligence()
+  const scoreOf = (item: ActionItem) => (item.prospect ? intel.scores.get(item.prospect.row.id) : undefined)
 
   const queue = useActionQueue(repKey)
   const stats = useTodayStats(repKey)
@@ -150,6 +153,7 @@ export function TodayPage() {
                   onOpen={() => openItem(item)}
                   onLogCall={() => logCallFor(item)}
                   onDraft={() => setDraftTarget({ item })}
+                  score={scoreOf(item)?.score}
                 />
                 {item.followup && (
                   <button
@@ -170,7 +174,7 @@ export function TodayPage() {
       </section>
 
       {!queue.error && !queue.isLoading && queue.items.length > 0 && (
-        <AiPlanPanel items={queue.items} senderName={senderName} onApprove={approveProposal} />
+        <AiPlanPanel items={queue.items} senderName={senderName} scoreOf={scoreOf} onApprove={approveProposal} />
       )}
 
       <section className="flex flex-col gap-2">
@@ -242,6 +246,7 @@ export function TodayPage() {
         item={draftTarget?.item ?? null}
         initialText={draftTarget?.text}
         senderName={senderName}
+        score={draftTarget ? scoreOf(draftTarget.item) : undefined}
         onClose={() => setDraftTarget(null)}
       />
 

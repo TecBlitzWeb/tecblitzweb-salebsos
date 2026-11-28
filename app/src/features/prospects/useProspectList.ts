@@ -11,7 +11,7 @@ import {
 import { temperatureTier, type TemperatureTier } from '../../lib/temperature'
 import { canonicalRepKey } from '../../lib/repKey'
 
-export type ProspectSort = 'coldest' | 'newest' | 'name'
+export type ProspectSort = 'coldest' | 'best' | 'newest' | 'name'
 
 export interface ProspectFilters {
   search: string
@@ -167,7 +167,12 @@ function buildProspectView(
   }
 }
 
-export function useProspectList(filters: ProspectFilters) {
+/**
+ * `scores` (prospect id → 0–100, from useIntelligence) powers the "Best chance
+ * first" sort. Passed in rather than computed here so this hook stays the single
+ * list/filter implementation and the scoring stays in one place.
+ */
+export function useProspectList(filters: ProspectFilters, scores?: Map<string, { score: number }>) {
   const prospects = useProspects()
   const calls = useCalls()
 
@@ -233,6 +238,13 @@ export function useProspectList(filters: ProspectFilters) {
     if (filters.sort === 'coldest') {
       // Never-called first (infinitely cold), then oldest contact first.
       sorted.sort((a, b) => (b.daysSinceLastCall ?? Infinity) - (a.daysSinceLastCall ?? Infinity))
+    } else if (filters.sort === 'best' && scores) {
+      // Highest score first; ties broken by coldest, so equal scores still read sensibly.
+      sorted.sort(
+        (a, b) =>
+          (scores.get(b.row.id)?.score ?? -1) - (scores.get(a.row.id)?.score ?? -1) ||
+          (b.daysSinceLastCall ?? Infinity) - (a.daysSinceLastCall ?? Infinity)
+      )
     } else if (filters.sort === 'newest') {
       sorted.sort((a, b) => Date.parse(b.row.created_at ?? '') - Date.parse(a.row.created_at ?? ''))
     } else {
@@ -240,7 +252,7 @@ export function useProspectList(filters: ProspectFilters) {
     }
 
     return sorted
-  }, [views, filters])
+  }, [views, filters, scores])
 
   return {
     views: filtered,

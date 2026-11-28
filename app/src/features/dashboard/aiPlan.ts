@@ -1,4 +1,5 @@
 import type { ActionItem } from './useActionQueue'
+import type { ProspectScore } from '../../lib/intel'
 
 /**
  * Deterministic side of the AI copilot. Claude only writes text and proposes;
@@ -39,10 +40,18 @@ function clip(text: string | null | undefined, max: number): string {
   return t.length > max ? `${t.slice(0, max)}…` : t
 }
 
-/** What Claude is told about one row. Only facts already on screen; nothing private beyond that. */
-export function itemContext(item: ActionItem) {
+/**
+ * What Claude is told about one row. Only facts already on screen; nothing private beyond that.
+ * The score and chance are computed by the app (lib/intel) and handed over as facts — the
+ * model is told to rank with them, never to recompute them.
+ */
+export function itemContext(item: ActionItem, score?: ProspectScore) {
   const p = item.prospect
   return {
+    priority_score: score?.score ?? null,
+    chance_of_interest_pct: score?.chance != null ? Math.round(score.chance * 100) : null,
+    expected_value_rs: score?.expectedValue ?? null,
+    score_reasons: score?.reasons.map((r) => r.label) ?? [],
     id: item.id,
     business: item.name,
     business_type: clip(p?.row.type, 60),
@@ -58,12 +67,14 @@ export function itemContext(item: ActionItem) {
   }
 }
 
-export function planInput(items: ActionItem[], today: string, senderName: string) {
-  return { today, sender: senderName, items: items.map(itemContext) }
+type ScoreLookup = (item: ActionItem) => ProspectScore | undefined
+
+export function planInput(items: ActionItem[], today: string, senderName: string, scoreOf?: ScoreLookup) {
+  return { today, sender: senderName, items: items.map((i) => itemContext(i, scoreOf?.(i))) }
 }
 
-export function draftInput(item: ActionItem, today: string, senderName: string) {
-  return { today, sender: senderName, ...itemContext(item) }
+export function draftInput(item: ActionItem, today: string, senderName: string, score?: ProspectScore) {
+  return { today, sender: senderName, ...itemContext(item, score) }
 }
 
 /**

@@ -7,6 +7,8 @@ import { Select } from '../../components/ui/Select'
 import { Field } from '../../components/ui/Input'
 import { useToast } from '../../components/ui/Toast'
 import { Timeline, type TimelineEntry } from '../../components/shared/Timeline'
+import { useIntelligence } from '../intel/useIntelligence'
+import { ScoreBreakdown } from '../intel/ScoreBreakdown'
 import { EmptyState } from '../../components/shared/EmptyState'
 import { formatDetailDate, formatPhone } from '../../lib/format'
 import { toPhoneLink } from '../../lib/phone'
@@ -39,6 +41,7 @@ export function ProspectDetail({ view, onClose, onLogCall }: ProspectDetailProps
   const reassign = useBulkReassign()
   const softDelete = useSoftDeleteProspect()
   const { showToast } = useToast()
+  const intel = useIntelligence()
 
   // §6c step 7: CEO and Co-CEO choose an owner; a rep never sees the control.
   const canAssign = role === 'CEO' || role === 'Co-CEO'
@@ -164,6 +167,10 @@ export function ProspectDetail({ view, onClose, onLogCall }: ProspectDetailProps
               Add follow-up
             </Button>
           </div>
+
+          {intel.scores.get(row.id) && (
+            <ScoreBreakdown score={intel.scores.get(row.id)!} enoughData={intel.calibration.enoughData} />
+          )}
 
           {canAssign && (
             <section>

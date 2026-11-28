@@ -13,6 +13,7 @@ interface ProspectFilterBarProps {
 
 const SORTS: { value: ProspectSort; label: string }[] = [
   { value: 'coldest', label: 'Coldest first' },
+  { value: 'best', label: 'Best chance first' },
   { value: 'newest', label: 'Newest' },
   { value: 'name', label: 'Name' },
 ]

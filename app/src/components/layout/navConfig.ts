@@ -2,6 +2,7 @@ import {
   Banknote,
   Clock,
   Flame,
+  Gauge,
   Home,
   Megaphone,
   MessageCircle,
@@ -27,6 +28,7 @@ import { MessagesPage } from '../../features/messages/MessagesPage'
 import { MessagesNavBadge } from '../../features/messages/MessagesNavBadge'
 import { TrashPage } from '../../features/prospects/TrashPage'
 import { SettingsPage } from '../../features/settings/SettingsPage'
+import { SignalsPage } from '../../features/intel/SignalsPage'
 
 export type NavGroupKey = 'work' | 'pipeline' | 'insights' | 'admin'
 // 'sales_rep' is a second spelling for the same base tier as 'Sales' — some
@@ -163,6 +165,15 @@ export const NAV_ITEMS: NavItem[] = [
     group: 'insights',
     roles: MANAGER_ROLES,
     page: RevenuePage,
+  },
+  {
+    // How lead scores are calculated, from the team's own call history.
+    label: 'Signals',
+    path: '/signals',
+    icon: Gauge,
+    group: 'insights',
+    roles: MANAGER_ROLES,
+    page: SignalsPage,
   },
   { label: 'Team', path: '/team', icon: UserCog, group: 'admin', roles: CEO_ONLY, page: TeamPage },
   {

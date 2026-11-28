@@ -11,12 +11,14 @@ import { formatPhone } from '../../lib/format'
 import { colomboToday } from '../followups/useFollowups'
 import { draftInput } from './aiPlan'
 import type { ActionItem } from './useActionQueue'
+import type { ProspectScore } from '../../lib/intel'
 
 interface DraftMessageSheetProps {
   item: ActionItem | null
   /** A message already written (e.g. an approved AI proposal). Skips the first AI call. */
   initialText?: string
   senderName: string
+  score?: ProspectScore
   onClose: () => void
 }
 
@@ -25,7 +27,7 @@ interface DraftMessageSheetProps {
  * The person always reads and edits the text before anything is sent — the app
  * never sends a message itself.
  */
-export function DraftMessageSheet({ item, initialText, senderName, onClose }: DraftMessageSheetProps) {
+export function DraftMessageSheet({ item, initialText, senderName, score, onClose }: DraftMessageSheetProps) {
   const [text, setText] = useState('')
   const [aiWritten, setAiWritten] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -44,7 +46,7 @@ export function DraftMessageSheet({ item, initialText, senderName, onClose }: Dr
     setLoading(true)
     setError(null)
     try {
-      const draft = await askAi('draft', draftInput(item, colomboToday(), senderName))
+      const draft = await askAi('draft', draftInput(item, colomboToday(), senderName, score))
       if (id !== requestId.current) return
       setText(draft.trim())
       setAiWritten(true)

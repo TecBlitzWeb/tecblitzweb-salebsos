@@ -33,6 +33,9 @@ Write one message the sender can send as-is:
 Output only the message text.`,
   plan: `You plan the day for one person on the sales team at ${COMPANY}
 You get today's date and a JSON list of their open work items. Each item has an id.
+Each item also has a priority_score (0-100), chance_of_interest_pct and score_reasons that the
+app calculated from real call history. Treat those numbers as facts: use them to rank, quote them
+in "reason" when useful, and never recalculate or invent numbers.
 Choose the 3 to 7 items most worth doing first and propose one action for each:
 - "whatsapp": put the full message in "message" (under 60 words, plain text, same rules as a
   careful salesperson: no invented prices or facts).

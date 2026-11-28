@@ -8,12 +8,14 @@ import { formatListDate } from '../../lib/format'
 import { colomboToday } from '../followups/useFollowups'
 import { planInput, validatePlan, type AiPlan, type Proposal } from './aiPlan'
 import type { ActionItem } from './useActionQueue'
+import type { ProspectScore } from '../../lib/intel'
 
 type Decision = 'approved' | 'dismissed'
 
 interface AiPlanPanelProps {
   items: ActionItem[]
   senderName: string
+  scoreOf?: (item: ActionItem) => ProspectScore | undefined
   /** Runs the approved proposal. Resolve true when it went through, false to keep it pending. */
   onApprove: (proposal: Proposal) => Promise<boolean>
 }
@@ -36,7 +38,7 @@ function approveLabel(p: Proposal): string {
  * does nothing until the person presses its button, and every write goes through
  * the same mutations the rest of the app uses.
  */
-export function AiPlanPanel({ items, senderName, onApprove }: AiPlanPanelProps) {
+export function AiPlanPanel({ items, senderName, scoreOf, onApprove }: AiPlanPanelProps) {
   const [plan, setPlan] = useState<AiPlan | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -48,7 +50,7 @@ export function AiPlanPanel({ items, senderName, onApprove }: AiPlanPanelProps) 
     setError(null)
     try {
       const today = colomboToday()
-      const text = await askAi('plan', planInput(items, today, senderName))
+      const text = await askAi('plan', planInput(items, today, senderName, scoreOf))
       let raw: unknown = null
       try {
         raw = JSON.parse(text)
