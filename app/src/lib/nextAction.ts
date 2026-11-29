@@ -163,44 +163,44 @@ export interface MessageContext {
 }
 
 /**
- * Message templates. Selling points are the ones the TecBlitzWeb site states
+ * Message templates. Selling points are the ones the Tecblitz website (tecblitzweb.com) states
  * (clickable preview before paying, two rounds of changes, support after
  * launch). Prices are never quoted — the website publishes none, and the
  * package figure on a prospect is an internal estimate.
  */
 export const MESSAGES = {
   intro: (c: MessageContext) =>
-    `Hi ${c.biz}, this is ${firstName(c.sender)} from TecBlitzWeb. I tried calling you about a website for ${c.biz}. ` +
+    `Hi ${c.biz}, this is ${firstName(c.sender)} from Tecblitz. I tried calling you about a website for ${c.biz}. ` +
     `We make a clickable preview first, so you can see it before paying anything. When is a good time for a quick call?`,
   afterCall: (c: MessageContext) =>
-    `Hi, ${firstName(c.sender)} from TecBlitzWeb again. Following up on our chat about a website for ${c.biz}${pkgPhrase(c.pkg)}. ` +
+    `Hi, ${firstName(c.sender)} from Tecblitz again. Following up on our chat about a website for ${c.biz}${pkgPhrase(c.pkg)}. ` +
     `Shall I put together a free clickable preview so you can see how it would look?`,
   revive: (c: MessageContext) =>
-    `Hi ${c.biz}, it's ${firstName(c.sender)} from TecBlitzWeb. We spoke a while back about a website. ` +
+    `Hi ${c.biz}, it's ${firstName(c.sender)} from Tecblitz. We spoke a while back about a website. ` +
     `We now show a clickable preview before you pay anything. Would you like me to make one for ${c.biz}?`,
   chaseWhatsapp: (c: MessageContext) =>
-    `Hi, just checking you saw my message about a website preview for ${c.biz}. Is a quick 5-minute call OK today?`,
+    `Hi, just checking you saw my message about a website preview for ${c.biz}. Is a short call convenient today?`,
   sendPreview: (c: MessageContext) =>
-    `Hi! Here's the preview we made for ${c.biz}: ${c.mockupUrl || '[preview link]'} ` +
-    `Have a look and tell me what you'd change. Two rounds of changes are included.`,
+    `Hi, here is the preview we made for ${c.biz}: ${c.mockupUrl || '[preview link]'} ` +
+    `Have a look and tell me what you would change. Two rounds of changes are included.`,
   feedback: (c: MessageContext) =>
     `Hi, did you get a chance to look at the ${c.biz} preview? I can walk you through it on a quick call. What did you think?`,
   close: (c: MessageContext) =>
-    `Hi, ${firstName(c.sender)} here from TecBlitzWeb. Shall we go ahead with the ${c.pkg || 'website'} for ${c.biz}? ` +
+    `Hi, ${firstName(c.sender)} here from Tecblitz. Shall we go ahead with the ${c.pkg || 'website'} for ${c.biz}? ` +
     `Once you confirm, we start the build. Two rounds of changes are included and we support you after launch.`,
   rescue: (c: MessageContext) =>
-    `Hi, ${firstName(c.sender)} from TecBlitzWeb. I don't want the ${c.biz} website to fall through the cracks. ` +
-    `Is anything holding you back? Happy to adjust the plan.`,
+    `Hi, ${firstName(c.sender)} from Tecblitz. I want to make sure the ${c.biz} website does not stall. ` +
+    `Is there anything you would like to change in the plan?`,
 }
 
 export const OPENERS = {
   first: (c: MessageContext) =>
-    `"Hi, is this ${c.biz}? I'm ${firstName(c.sender)} from TecBlitzWeb. We help ${c.type ? c.type.toLowerCase() + 's' : 'businesses'}` +
+    `"Hi, is this ${c.biz}? I'm ${firstName(c.sender)} from Tecblitz. We help ${c.type ? c.type.toLowerCase() + 's' : 'businesses'}` +
     `${c.area ? ' in ' + c.area : ''} get more customers online. Do you have a website at the moment?"`,
   followup: (c: MessageContext) =>
     c.note
-      ? `"Hi, ${firstName(c.sender)} from TecBlitzWeb. Last time you mentioned: '${c.note}'. Is now a good time?"`
-      : `"Hi, ${firstName(c.sender)} from TecBlitzWeb, following up on our last call about a website for ${c.biz}. Is now a good time?"`,
+      ? `"Hi, ${firstName(c.sender)} from Tecblitz. Last time you mentioned: '${c.note}'. Is now a good time?"`
+      : `"Hi, ${firstName(c.sender)} from Tecblitz, following up on our last call about a website for ${c.biz}. Is now a good time?"`,
   afterWhatsapp: (c: MessageContext) =>
     `"Hi, I sent you a WhatsApp about a website preview for ${c.biz}. Did you get a chance to see it?"`,
   feedback: (c: MessageContext) => `"Hi, calling about the ${c.biz} preview. What did you like, and what would you change?"`,

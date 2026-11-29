@@ -1,3 +1,4 @@
+import { TecblitzBolt } from '../shared/TecblitzLogo'
 import { useEffect, useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import { LogOut, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
@@ -52,7 +53,7 @@ export function Sidebar() {
     >
       <div className={clsx('flex items-center py-4', collapsed ? 'justify-center px-0' : 'px-4')}>
         {collapsed ? (
-          <span className="text-lg font-semibold text-brand">B</span>
+          <TecblitzBolt size={22} />
         ) : (
           <Wordmark subtitle="Sales OS" subtitleVariant="label" />
         )}

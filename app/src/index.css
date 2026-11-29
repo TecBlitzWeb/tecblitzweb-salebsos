@@ -8,11 +8,14 @@
 @import "@fontsource/jetbrains-mono/400.css";
 @import "@fontsource/archivo/500.css";
 @import "@fontsource/archivo/600.css";
+@import "@fontsource/michroma/400.css";
 
 @theme {
   --font-sans: "Inter", "Noto Sans Sinhala", system-ui, sans-serif;
   --font-display: "Archivo", "Noto Sans Sinhala", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  /* Tecblitz label face (tecblitzweb.com uses Michroma for small labels). */
+  --font-label: "Michroma", "Archivo", system-ui, sans-serif;
 
   /* DESIGN_RULES §2 — 8 sizes, no others. These deliberately override
      Tailwind's defaults, which are wrong for this product on 5 of the 8
@@ -34,25 +37,26 @@
   --text-3xl: 32px;
   --text-3xl--line-height: 40px;
 
-  --color-bg:            #0C0A09;
-  --color-surface:       #14110F;
-  --color-surface-2:     #1C1815;
-  --color-surface-3:     #26211D;
-  --color-border:        #342E29;
-  --color-border-strong: #4A423B;
+  /* Tecblitz palette (tecblitzweb.com): deep teal surfaces, cream text, signal teal. */
+  --color-bg:            #0A1512;
+  --color-surface:       #0F1D1C;
+  --color-surface-2:     #152826;
+  --color-surface-3:     #1C3331;
+  --color-border:        #24403D;
+  --color-border-strong: #3F625E;
 
-  --color-text:          #F2F4F8;
-  --color-text-muted:    #9BA3B4;
-  --color-text-subtle:   #646C7C;
+  --color-text:          #F2EDE3;
+  --color-text-muted:    #A9BDBA;
+  --color-text-subtle:   #738C89;
 
-  --color-brand:         #00E5FF;
-  --color-brand-hover:   #33EBFF;
-  --color-brand-dim:     #00B8D4;
-  --color-brand-ghost:   rgba(0, 229, 255, 0.08);
+  --color-brand:         #2EB7C2;
+  --color-brand-hover:   #7ED5DD;
+  --color-brand-dim:     #288890;
+  --color-brand-ghost:   rgba(46, 183, 194, 0.08);
   /* Foreground for text/icons sitting ON a solid brand fill. Differs per
-     theme: dark-mode cyan is light so it needs dark text; light-mode cyan is
+     theme: dark-mode signal teal is light so it needs dark text; light-mode teal ink is
      dark so it needs white. Never hardcode either value in a component. */
-  --color-on-brand:      #00181C;
+  --color-on-brand:      #081C1E;
 
   --color-success:       #22C55E;
   --color-warning:       #F59E0B;
@@ -73,40 +77,44 @@
  * color utilities; ThemeProvider toggles the .dark class on <html>.
  */
 :root {
-  --color-bg:            #F7F6F4;
+  /* Tecblitz light: paper, cream and ink from tecblitzweb.com. Brand is a
+     darkened teal-ink (#0F6B73) so it clears 4.5:1 on all four surfaces —
+     worst case surface-3 at 4.84:1. */
+  --color-bg:            #FBF8F3;
   --color-surface:       #FFFFFF;
-  --color-surface-2:     #F1EFEC;
-  --color-surface-3:     #E8E5E1;
-  --color-border:        #DEDAD5;
-  --color-border-strong: #C3BDB5;
-  --color-text:          #0E1014;
-  --color-text-muted:    #545C6B;
-  --color-text-subtle:   #8992A3;
-  /* Darkened from #0891B2 (3.68:1 on white) far enough to clear 4.5:1 on all
-     four light surfaces, not just white — worst case is surface-3 at 4.56:1. */
-  --color-brand:         #07758F;
-  --color-brand-hover:   #0E7490;
-  --color-brand-dim:     #06798F;
-  --color-brand-ghost:   rgba(7, 117, 143, 0.08);
+  --color-surface-2:     #F2EDE3;
+  --color-surface-3:     #E9E2D5;
+  --color-border:        #E2DACB;
+  --color-border-strong: #C9BFAD;
+  --color-text:          #12333D;
+  --color-text-muted:    #4A6169;
+  --color-text-subtle:   #667A7F;
+  --color-brand:         #0F6B73;
+  --color-brand-hover:   #0B5A61;
+  --color-brand-dim:     #12757D;
+  --color-brand-ghost:   rgba(15, 107, 115, 0.08);
   /* Light-mode brand is dark, so on-brand text flips to white here. */
   --color-on-brand:      #FFFFFF;
+  /* TEC in the official logo: logo ink on light grounds (Guidelines §3). */
+  --color-logo-tec:      #12332F;
 }
 
 .dark {
-  --color-bg:            #0C0A09;
-  --color-surface:       #14110F;
-  --color-surface-2:     #1C1815;
-  --color-surface-3:     #26211D;
-  --color-border:        #342E29;
-  --color-border-strong: #4A423B;
-  --color-text:          #F2F4F8;
-  --color-text-muted:    #9BA3B4;
-  --color-text-subtle:   #646C7C;
-  --color-brand:         #00E5FF;
-  --color-brand-hover:   #33EBFF;
-  --color-brand-dim:     #00B8D4;
-  --color-brand-ghost:   rgba(0, 229, 255, 0.08);
-  --color-on-brand:      #00181C;
+  --color-bg:            #0A1512;
+  --color-surface:       #0F1D1C;
+  --color-surface-2:     #152826;
+  --color-surface-3:     #1C3331;
+  --color-border:        #24403D;
+  --color-border-strong: #3F625E;
+  --color-text:          #F2EDE3;
+  --color-text-muted:    #A9BDBA;
+  --color-text-subtle:   #738C89;
+  --color-brand:         #2EB7C2;
+  --color-brand-hover:   #7ED5DD;
+  --color-brand-dim:     #288890;
+  --color-brand-ghost:   rgba(46, 183, 194, 0.08);
+  --color-on-brand:      #081C1E;
+  --color-logo-tec:      #F2EDE3;
 }
 
 /*
