@@ -1,3 +1,4 @@
+import { TecblitzLogo } from '../components/shared/TecblitzLogo'
 import { useState, type FormEvent } from 'react'
 import { Navigate, useLocation, useNavigate, type Location } from 'react-router-dom'
 import { useAuth } from './useAuth'
@@ -56,8 +57,9 @@ export function LoginPage() {
         onSubmit={handleSubmit}
         className="w-full max-w-sm rounded-md border border-border bg-surface p-6"
       >
+        <TecblitzLogo width={160} className="mb-6" />
         <h1 className="text-xl font-semibold text-text">Sign in</h1>
-        <p className="mt-1 text-sm text-text-muted">Sales OS v2</p>
+        <p className="mt-1 font-label text-2xs uppercase tracking-[0.18em] text-text-muted">Sales OS</p>
 
         <label className="mt-6 block text-xs text-text-muted" htmlFor="email">
           Email
@@ -94,7 +96,7 @@ export function LoginPage() {
         <button
           type="submit"
           disabled={submitting}
-          className="mt-6 h-9 w-full rounded-sm bg-brand text-sm font-medium text-[#00181C] outline-none transition-colors hover:bg-brand-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-50"
+          className="mt-6 h-9 w-full rounded-sm bg-brand text-sm font-medium text-on-brand outline-none transition-colors hover:bg-brand-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-50"
         >
           {submitting ? 'Signing in…' : 'Sign in'}
         </button>

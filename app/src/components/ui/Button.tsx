@@ -12,7 +12,8 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   children?: ReactNode
 }
 
-// DESIGN_RULES §4. Primary uses dark text on cyan — white fails contrast.
+// DESIGN_RULES §4 + Tecblitz Guidelines §4: primary is brand teal; on-brand text
+// flips per theme (deep on signal teal in dark, white on teal ink in light).
 const VARIANTS: Record<ButtonVariant, string> = {
   primary: 'bg-brand text-on-brand hover:bg-brand-hover',
   secondary: 'border border-border-strong text-text hover:bg-surface-2',
