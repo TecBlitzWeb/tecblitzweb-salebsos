@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Button } from '../../components/ui/Button'
 import { EmptyState } from '../../components/shared/EmptyState'
@@ -73,8 +73,10 @@ export function TodayPage() {
   const senderName = profile?.name || displayRepName(repKey)
   const intel = useIntelligence()
   const scoreOf = (item: ActionItem) => (item.prospect ? intel.scores.get(item.prospect.row.id) : undefined)
+  // Stable identity per scores map, so the queue only re-sorts when scores change.
+  const scoreById = useCallback((id: string) => intel.scores.get(id)?.score, [intel.scores])
+  const queue = useActionQueue(repKey, scoreById)
 
-  const queue = useActionQueue(repKey)
   const stats = useTodayStats(repKey)
 
   const isManager = role === 'CEO' || role === 'Co-CEO'

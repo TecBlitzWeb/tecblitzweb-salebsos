@@ -25,6 +25,7 @@ import {
   hasActiveFilter,
   useProspectList,
   type ProspectFilters,
+  type ProspectSort,
   type ProspectView,
 } from './useProspectList'
 
@@ -52,11 +53,41 @@ function describeError(error: unknown): { message: string; status: number } {
   return { message: `Couldn't load prospects. Check your connection.`, status: 0 }
 }
 
+
+/*
+  The sort is a personal preference, so it survives a reload; filters don't —
+  a reload that silently re-hides rows reads as missing data. When the stored
+  sort is the default, the shared DEFAULT_FILTERS object itself is returned so
+  the `?focus=` identity check below keeps working.
+*/
+const SORT_KEY = 'prospects-sort'
+const SORTS: ProspectSort[] = ['coldest', 'best', 'newest', 'name']
+
+function initialFilters(): ProspectFilters {
+  try {
+    const stored = localStorage.getItem(SORT_KEY) as ProspectSort | null
+    if (stored && stored !== DEFAULT_FILTERS.sort && SORTS.includes(stored)) {
+      return { ...DEFAULT_FILTERS, sort: stored }
+    }
+  } catch {
+    // Storage blocked (private mode): fall back to the default sort.
+  }
+  return DEFAULT_FILTERS
+}
+
+function saveSort(sort: ProspectSort) {
+  try {
+    localStorage.setItem(SORT_KEY, sort)
+  } catch {
+    // Not worth surfacing: the sort still applies for this visit.
+  }
+}
+
 export function ProspectsPage() {
   const { repKey } = useAuth()
   const { showToast } = useToast()
   const toggleFavourite = useToggleFavourite()
-  const [filters, setFilters] = useState<ProspectFilters>(DEFAULT_FILTERS)
+  const [filters, setFilters] = useState<ProspectFilters>(initialFilters)
   const [selected, setSelected] = useState<ProspectView | null>(null)
   const [sheetOpen, setSheetOpen] = useState(false)
 
@@ -144,6 +175,7 @@ export function ProspectsPage() {
   const areas = useMemo(() => [...counts.byArea.keys()].sort(), [counts.byArea])
 
   function change(next: Partial<ProspectFilters>) {
+    if (next.sort) saveSort(next.sort)
     setFilters((prev) => ({ ...prev, ...next }))
   }
 
