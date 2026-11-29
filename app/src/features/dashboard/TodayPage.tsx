@@ -25,6 +25,9 @@ import { DraftMessageSheet } from './DraftMessageSheet'
 import type { Proposal } from './aiPlan'
 import { displayRepName } from '../../lib/repKey'
 import { useIntelligence } from '../intel/useIntelligence'
+import { useNextActions } from '../actions/useNextActions'
+import { ActionList, DayPlanStrip } from '../actions/ActionList'
+import { pickDiverse } from '../../lib/nextAction'
 
 // Marking done now preserves the due date, so this is recoverable going
 // forward. It is still not shown: the 305 rows cleared by the old behaviour
@@ -80,6 +83,8 @@ export function TodayPage() {
   const stats = useTodayStats(repKey)
 
   const isManager = role === 'CEO' || role === 'Co-CEO'
+  const next = useNextActions(isManager ? 'team' : 'mine')
+  const doNow = pickDiverse(next.actions.filter((a) => a.dueIn <= 0), 5)
 
   function openItem(item: ActionItem) {
     if (item.prospect) setSelected(item.prospect)
@@ -126,8 +131,43 @@ export function TodayPage() {
 
   return (
     <div className="flex flex-col gap-6">
+      <section className="flex flex-col gap-3" aria-labelledby="do-now-heading">
+        <div className="flex items-center justify-between gap-3">
+          <h2 id="do-now-heading" className="font-display text-lg text-text">
+            Do this now
+          </h2>
+          <Button variant="secondary" size="sm" onClick={() => navigate('/actions')}>
+            All actions{next.isLoading ? '' : ` (${next.plan.dueNow} due)`}
+          </Button>
+        </div>
+        {next.error ? (
+          <ErrorState {...readError(next.error)} onRetry={next.refetch} />
+        ) : next.isLoading ? (
+          <div className="flex flex-col gap-2" aria-busy="true">
+            <Skeleton className="h-[72px] w-full rounded-md" />
+            <Skeleton className="h-[220px] w-full rounded-md" />
+          </div>
+        ) : (
+          <>
+            <DayPlanStrip plan={next.plan} />
+            {doNow.length === 0 ? (
+              <EmptyState
+                message="Nothing due. Want to work the coldest prospects?"
+                action={
+                  <Button variant="secondary" size="sm" onClick={() => navigate('/prospects')}>
+                    Work coldest prospects
+                  </Button>
+                }
+              />
+            ) : (
+              <ActionList actions={doNow} showOwner={isManager} />
+            )}
+          </>
+        )}
+      </section>
+
       <section className="flex flex-col gap-2">
-        <h2 className="font-display text-lg text-text">Up next</h2>
+        <h2 className="font-display text-lg text-text">Follow-up queue</h2>
 
         {queue.error ? (
           <ErrorState {...readError(queue.error)} onRetry={queue.refetch} />

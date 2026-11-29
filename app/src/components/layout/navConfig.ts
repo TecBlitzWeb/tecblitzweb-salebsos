@@ -4,6 +4,7 @@ import {
   Flame,
   Gauge,
   Home,
+  Zap,
   Megaphone,
   MessageCircle,
   Phone,
@@ -29,6 +30,7 @@ import { MessagesNavBadge } from '../../features/messages/MessagesNavBadge'
 import { TrashPage } from '../../features/prospects/TrashPage'
 import { SettingsPage } from '../../features/settings/SettingsPage'
 import { SignalsPage } from '../../features/intel/SignalsPage'
+import { NextActionsPage } from '../../features/actions/NextActionsPage'
 
 export type NavGroupKey = 'work' | 'pipeline' | 'insights' | 'admin'
 // 'sales_rep' is a second spelling for the same base tier as 'Sales' — some
@@ -95,6 +97,15 @@ export const NAV_GROUPS: { key: NavGroupKey; label: string }[] = [
 // visibility and route access can never drift apart.
 export const NAV_ITEMS: NavItem[] = [
   { label: 'Today', path: '/', icon: Home, group: 'work', roles: ALL_ROLES, page: TodayPage },
+  {
+    // The work queue: every next action, ranked, with the words to use.
+    label: 'Next actions',
+    path: '/actions',
+    icon: Zap,
+    group: 'work',
+    roles: ALL_ROLES,
+    page: NextActionsPage,
+  },
   { label: 'My Calls', path: '/calls', icon: Phone, group: 'work', roles: ALL_ROLES, page: MyCallsPage },
   {
     label: 'Follow-ups',
