@@ -1,3 +1,4 @@
+import { useIntelligence } from '../intel/useIntelligence'
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Plus } from 'lucide-react'
@@ -87,7 +88,8 @@ export function ProspectsPage() {
     }
   }
 
-  const { views, isLoading, error, refetch } = useProspectList(filters)
+  const intel = useIntelligence()
+  const { views, isLoading, error, refetch } = useProspectList(filters, intel.scores)
   const { counts } = useProspectCounts(repKey)
 
   /*
