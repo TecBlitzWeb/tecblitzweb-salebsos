@@ -28,6 +28,7 @@ import { useIntelligence } from '../intel/useIntelligence'
 import { useNextActions } from '../actions/useNextActions'
 import { ActionList, DayPlanStrip } from '../actions/ActionList'
 import { pickDiverse } from '../../lib/nextAction'
+import { TeamPulse } from '../team-pulse/TeamPulse'
 
 // Marking done now preserves the due date, so this is recoverable going
 // forward. It is still not shown: the 305 rows cleared by the old behaviour
@@ -131,6 +132,8 @@ export function TodayPage() {
 
   return (
     <div className="flex flex-col gap-6">
+      {isManager && <TeamPulse />}
+
       <section className="flex flex-col gap-3" aria-labelledby="do-now-heading">
         <div className="flex items-center justify-between gap-3">
           <h2 id="do-now-heading" className="font-display text-lg text-text">
