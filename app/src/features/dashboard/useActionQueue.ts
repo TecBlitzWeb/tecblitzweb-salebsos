@@ -57,7 +57,13 @@ function fromFollowup(kind: ActionKind, item: FollowupItem): ActionItem {
  * Follow-ups page uses. It must not be `items.length`: that number is capped
  * at 10 and also mixes in never-called prospects, which are not follow-ups.
  */
-export function useActionQueue(repKey: string) {
+/**
+ * `scoreOf` (prospect id → 0–100) orders rows *within* each bucket. The bucket
+ * order itself (overdue → today → never called) is the spec and is kept, so an
+ * overdue follow-up always outranks a never-called prospect. Without scores,
+ * each bucket keeps its natural order (most overdue / oldest first).
+ */
+export function useActionQueue(repKey: string, scoreOf?: (prospectId: string) => number | undefined) {
   // Orphaned calls are excluded — there is no prospect to call, so they
   // cannot be an action (SPEC §0.14). Matches Follow-ups' own default.
   const followups = useFollowups(repKey, false)
@@ -86,8 +92,17 @@ export function useActionQueue(repKey: string) {
       followup: null,
     }))
 
-    return [...overdue, ...dueToday, ...cold].slice(0, MAX_ITEMS)
-  }, [followups.buckets, neverCalled])
+    // Stable sort: equal scores keep the bucket's natural order.
+    const byScore = (list: ActionItem[]) =>
+      scoreOf
+        ? [...list].sort(
+            (a, b) =>
+              (scoreOf(b.prospect?.row.id ?? '') ?? -1) - (scoreOf(a.prospect?.row.id ?? '') ?? -1)
+          )
+        : list
+
+    return [...byScore(overdue), ...byScore(dueToday), ...byScore(cold)].slice(0, MAX_ITEMS)
+  }, [followups.buckets, neverCalled, scoreOf])
 
   return {
     items,
